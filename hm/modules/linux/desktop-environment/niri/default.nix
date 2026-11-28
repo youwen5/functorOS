@@ -203,6 +203,7 @@ in
               };
               input.touchpad = {
                 tap = true;
+                natural-scroll = lib.mkDefault true;
               };
               binds = {
                 "Mod+D" = {
