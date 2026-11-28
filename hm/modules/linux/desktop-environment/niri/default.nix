@@ -201,9 +201,6 @@ in
                   color = if osConfig.stylix.polarity == "light" then "#00000070" else "#12121270";
                 };
               };
-              input.touchpad = {
-                tap = true;
-              };
               binds = {
                 "Mod+D" = {
                   repeat = false;
