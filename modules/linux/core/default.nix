@@ -220,6 +220,21 @@ in
       hardware.bluetooth = {
         enable = true;
         powerOnBoot = true;
+        
+        # BlueZ 5.87 drops cached A2DP endpoints on reconnect. Only bluetoothd needs the fix.
+        package = lib.mkIf (pkgs.bluez.version == "5.87") (
+          lib.mkDefault (
+            pkgs.bluez.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [
+                (pkgs.fetchurl {
+                  name = "bluez-fix-a2dp-endpoint-cache.patch";
+                  url = "https://github.com/bluez/bluez/commit/b7d71e5067856b0daf2f1f73b3fc95483236610e.patch";
+                  hash = "sha256-xwiE0vJLVuXJL9o0PMkGPzPp/ugQWEStkpB0mfYjeYA=";
+                })
+              ];
+            })
+          )
+        );
       };
       services.blueman.enable = true;
     })
