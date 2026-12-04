@@ -59,14 +59,12 @@ in
         };
         extraConfig = lib.mkIf config.programs.zoxide.enable ''
           source "${zoxideInit}"
-          def "nu-complete zoxide path" [context: string] {
-            let parts = $context | split row " " | skip 1
+          def "nu-complete zoxide path" [place: record] {
+            let parts = $place.command | skip 1
             {
               options: {
                 sort: false
-                completion_algorithm: prefix
-                positional: false
-                case_sensitive: false
+                filter: false
               }
               completions: (zoxide query --list --exclude $env.PWD -- ...$parts | lines)
             }
