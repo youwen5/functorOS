@@ -1,27 +1,19 @@
 {
   docs-raw,
-  title,
+  docs-home-manager-raw,
+  revision,
   pandoc,
-  stdenvNoCC,
+  runCommand,
 }:
-stdenvNoCC.mkDerivation {
-  name = "docs";
+runCommand "docs" { nativeBuildInputs = [ pandoc ]; } ''
+  mkdir -p "$out"
 
-  phases = [
-    "buildPhase"
-    "installPhase"
-  ];
-
-  nativeBuildInputs = [
-    pandoc
-  ];
-
-  buildPhase = ''
-    pandoc -s ${docs-raw} -o index.html --metadata title="${title}"
-  '';
-
-  installPhase = ''
-    mkdir -p $out
-    cp index.html $out/index.html
-  '';
-}
+  {
+    printf '# NixOS\n\n'
+    cat ${docs-raw}
+    printf '\n\n# Home Manager\n\n'
+    cat ${docs-home-manager-raw}
+  } | pandoc --from=markdown+lists_without_preceding_blankline --standalone \
+    --shift-heading-level-by=1 --toc --toc-depth=2 \
+    --metadata title="functorOS module options${revision}" --output="$out/index.html"
+''

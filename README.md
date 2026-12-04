@@ -13,8 +13,9 @@ Also, every functorOS machine can be deployed as a
 bundled [nixathena](https://forgejo.mit.edu/SIPB/nixathena). Not sure why you'd
 like to do this, but you certainly can.
 
-See [os.functor.systems](https://os.functor.systems/) for functorOS module
-options.
+Browse the functorOS module options for [NixOS](https://os.functor.systems/#nixos)
+and [Home Manager](https://os.functor.systems/#home-manager). To build the
+reference locally, run `nix build .#docs-rendered` and open `result/index.html`.
 
 ## Try it
 

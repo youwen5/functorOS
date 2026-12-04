@@ -159,6 +159,11 @@
           ...
         }:
         let
+          rawDocs = pkgs.callPackage ./docs/raw.nix {
+            sourceUrl = "https://code.functor.systems/functor.systems/functorOS/src/${
+              if self ? rev then "commit/${self.rev}" else "branch/main"
+            }";
+          };
           treefmtEval = inputs.treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
         in
         {
@@ -174,12 +179,11 @@
             ];
           };
 
-          packages.docs-raw = pkgs.callPackage ./docs/raw.nix {
-            hash = if (self ? rev) then self.rev else "placeholder_hash";
-          };
+          packages.docs-raw = rawDocs.nixos;
+          packages.docs-home-manager-raw = rawDocs.homeManager;
           packages.docs-rendered = pkgs.callPackage ./docs/rendered.nix {
-            inherit (self'.packages) docs-raw;
-            title = "functorOS module options for ${if (self ? rev) then self.rev else "placeholder_hash"}";
+            inherit (self'.packages) docs-raw docs-home-manager-raw;
+            revision = if self ? rev then " for ${self.rev}" else "";
           };
         };
     };

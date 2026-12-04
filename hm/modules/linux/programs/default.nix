@@ -23,6 +23,7 @@ in
     defaultBrowser = lib.mkOption {
       type = lib.types.either lib.types.str lib.types.package;
       default = pkgs.zen-browser;
+      defaultText = lib.literalExpression "pkgs.zen-browser";
       description = ''
         Default browser for the system.
       '';

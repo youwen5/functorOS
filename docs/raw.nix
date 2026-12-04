@@ -1,27 +1,45 @@
 {
   lib,
-  runCommand,
   nixosOptionsDoc,
   pkgs,
-  hash,
-  ...
+  sourceUrl,
 }:
 let
-  # evaluate our options
-  eval = lib.evalModules {
+  nixos = lib.evalModules {
     modules = [ ../modules/default.nix ];
+    specialArgs = { inherit pkgs; };
+  };
+
+  homeManager = lib.evalModules {
+    modules = [
+      ../hm/modules/default.nix
+      { _module.check = false; }
+    ];
     specialArgs = {
       inherit pkgs;
+      osConfig = nixos.config;
     };
   };
-  # generate our docs
-  optionsDoc = nixosOptionsDoc {
-    inherit (eval) options;
-  };
+
+  declarationLink =
+    declaration:
+    let
+      path = lib.removePrefix "${toString ../.}/" (toString declaration);
+      name = if builtins.pathExists "${declaration}/default.nix" then "${path}/default.nix" else path;
+    in
+    {
+      inherit name;
+      url = "${sourceUrl}/${name}";
+    };
+
+  renderOptions =
+    options:
+    (nixosOptionsDoc {
+      options = removeAttrs options [ "_module" ];
+      transformOptions = opt: opt // { declarations = map declarationLink opt.declarations; };
+    }).optionsCommonMark;
 in
-# create a derivation for capturing the markdown output
-runCommand "options-doc.md" { } ''
-  tail -n +64 ${optionsDoc.optionsCommonMark} \
-    | sed -E 's#\[/nix/store/[a-z0-9]+-source(/[^]]*)\]\(file:///nix/store/[a-z0-9]+-source([^)]*)\)#[\1](https://code.functor.systems/functor.systems/functorOS/src/commit/${hash}\2)#g' \
-    >> $out
-''
+{
+  nixos = renderOptions nixos.options;
+  homeManager = renderOptions homeManager.options;
+}
