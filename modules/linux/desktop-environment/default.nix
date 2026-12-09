@@ -23,6 +23,15 @@ in
         Whether to enable Niri. Sets up an opinionated configuration at the system and user level.
       '';
     };
+    niri.hdr = {
+      enable = lib.mkEnableOption "experimental HDR support in Niri";
+      outputs = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        example = [ "DP-1" ];
+        description = "Niri output names to switch to HDR for fullscreen HDR content.";
+      };
+    };
     niri.performative = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -36,7 +45,7 @@ in
     programs.niri = {
       enable = cfg.niri.enable;
       useNautilus = cfg.niri.enable;
-      package = pkgs.niri;
+      package = if cfg.niri.hdr.enable then pkgs.niri-hdr else pkgs.niri;
     };
 
     environment.systemPackages = lib.mkIf cfg.niri.enable [ pkgs.xwayland-satellite ];

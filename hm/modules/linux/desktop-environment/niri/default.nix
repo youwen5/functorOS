@@ -7,6 +7,7 @@
 }:
 let
   cfg = config.functorOS.desktop.niri;
+  hdr = osConfig.functorOS.desktop.niri.hdr;
 in
 {
   options.functorOS.desktop.niri = {
@@ -125,7 +126,18 @@ in
               ++ xs;
           in
           {
-            package = pkgs.niri;
+            package = osConfig.programs.niri.package;
+            # niri-flake has no typed HDR setting yet. Extend the existing output
+            # node so mode, scale, position and VRR stay in the same block.
+            config = lib.mkIf (hdr.enable && hdr.outputs != [ ]) (
+              map (
+                node:
+                if node.name == "output" && builtins.elem (builtins.head node.arguments).value hdr.outputs then
+                  node // { children = node.children ++ [ { name = "hdr"; } ]; }
+                else
+                  node
+              ) config.programs.niri.settings.rendered
+            );
             settings = {
               includes = [
                 ./blur.kdl
@@ -133,6 +145,7 @@ in
               ++ lib.optionals (!cfg.reduceMotion) [
                 (if cfg.performative then ./anim-performative.kdl else ./anim.kdl)
               ];
+              outputs = lib.mkIf hdr.enable (lib.genAttrs hdr.outputs (_: { }));
               prefer-no-csd = true;
               cursor.hide-when-typing = true;
               window-rules = [
