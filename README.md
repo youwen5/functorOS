@@ -1,4 +1,4 @@
-# functorOS
+# functorOS 27.05 (Alpöge)
 
 A highly experimental NixOS-based Linux distribution, maintained by the
 functor.systems community.

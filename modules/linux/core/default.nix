@@ -188,7 +188,7 @@ in
         distroId = "functoros";
         vendorName = "functor.systems";
         vendorId = "functorsystems";
-        codeName = "Zardini";
+        codeName = "Alpöge";
       };
     })
     (lib.mkIf cfg.useNh {
@@ -220,7 +220,7 @@ in
       hardware.bluetooth = {
         enable = true;
         powerOnBoot = true;
-        
+
         # BlueZ 5.87 drops cached A2DP endpoints on reconnect. Only bluetoothd needs the fix.
         package = lib.mkIf (pkgs.bluez.version == "5.87") (
           lib.mkDefault (
