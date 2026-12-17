@@ -106,6 +106,7 @@ in
         with pkgs;
         [
           codex
+          opencode
           bubblewrap
         ]
       )
