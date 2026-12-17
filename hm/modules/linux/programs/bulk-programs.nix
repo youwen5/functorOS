@@ -30,6 +30,7 @@ in
     instantMessaging.enable = mkEnableOption' "instant messengers";
     nixCliTools.enable = mkEnableOption' "Nix CLI helper tools and utilities";
     desktopApps.enable = mkEnableOption' "desktop applications like mail and file explorer";
+    superintelligence.enable = mkEnableOption' "harnesses and wrappers for superintelligent oracles";
     misc.enable = mkEnableOption' "assorted uncategorized utilities";
   };
 
@@ -99,6 +100,13 @@ in
           ani-cli
 
           hledger
+        ]
+      )
+      ++ lib.optionals cfg.superintelligence.enable (
+        with pkgs;
+        [
+          codex
+          bubblewrap
         ]
       )
       ++ lib.optionals cfg.instantMessaging.enable (
