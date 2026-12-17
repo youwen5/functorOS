@@ -49,7 +49,7 @@ in
         acLockTimeout = 900;
         acSuspendTimeout = 1800;
         acSuspendBehavior = 0;
-        acProfileName = "2";
+        acProfileName = "1";
         acPostLockMonitorTimeout = 120;
         showOccupiedWorkspacesOnly = true;
         clockFormat = "12h";
